@@ -13,6 +13,7 @@ import (
 
 func main() {
 	dbConn := db.ConnectDB()
+	db.ConnectRedis()
 	//for user
 	userRepo := repository.NewUserRepo(dbConn)
 	userService := service.NewUserService(userRepo)
@@ -36,9 +37,13 @@ func main() {
 	orderService := service.NewOrderService(orderRepo)
 	orderHandler := api.NewOrderHandler(orderService)
 
+	paymentRepo := repository.NewPaymentRepo(dbConn)
+	paymentService := service.NewPaymentService(paymentRepo, orderRepo)
+	paymentHandler := api.NewPaymentHandler(paymentService)
+
 	// router
 	r := mux.NewRouter()
-	router.RegisterRoutes(r, UserHandler, storeHandler, productHandler, subscriptionHandler, orderHandler)
+	router.RegisterRoutes(r, UserHandler, storeHandler, productHandler, subscriptionHandler, orderHandler, paymentHandler)
 
 	http.ListenAndServe(":8080", r)
 }

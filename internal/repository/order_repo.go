@@ -63,3 +63,32 @@ func (r *OrderRepo) GetItems(orderID int) ([]model.OrderItem, error) {
 	}
 	return items, nil
 }
+
+func (r *OrderRepo) FindByUserID(userID int) ([]model.Order, error) {
+	query := `
+		SELECT id, user_id, status
+		FROM orders
+		WHERE user_id = $1
+	`
+	rows, err := r.DB.Query(query, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var orders []model.Order
+	for rows.Next() {
+		var o model.Order
+		if err := rows.Scan(&o.ID, &o.UserID, &o.Status); err != nil {
+			return nil, err
+		}
+		orders = append(orders, o)
+	}
+	return orders, nil
+}
+
+func (r *OrderRepo) UpdateStatus(id int, status string) error {
+	query := `UPDATE orders SET status = $1 WHERE id = $2`
+	_, err := r.DB.Exec(query, status, id)
+	return err
+}

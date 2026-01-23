@@ -49,3 +49,17 @@ func (h *SubscriptionHandler) GetUserSubscriptions(w http.ResponseWriter, r *htt
 
 	json.NewEncoder(w).Encode(subs)
 }
+
+// GET /users/{id}/subscriptions/active
+func (h *SubscriptionHandler) GetActiveUserSubscriptions(w http.ResponseWriter, r *http.Request) {
+	idStr := mux.Vars(r)["id"]
+	userID, _ := strconv.Atoi(idStr)
+
+	subs, err := h.service.GetActiveUserSubscriptions(userID)
+	if err != nil {
+		http.Error(w, "failed to fetch subscriptions", http.StatusInternalServerError)
+		return
+	}
+
+	json.NewEncoder(w).Encode(subs)
+}

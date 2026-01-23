@@ -58,3 +58,21 @@ func (h *ProductHandler) GetProduct(w http.ResponseWriter, r *http.Request) {
 
 	json.NewEncoder(w).Encode(product)
 }
+
+// GET /stores/{store_id}/products
+func (h *ProductHandler) GetStoreProducts(w http.ResponseWriter, r *http.Request) {
+	storeIDStr := mux.Vars(r)["store_id"]
+	storeID, err := strconv.Atoi(storeIDStr)
+	if err != nil {
+		http.Error(w, "invalid store id", http.StatusBadRequest)
+		return
+	}
+
+	products, err := h.service.GetProductsByStore(storeID)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	json.NewEncoder(w).Encode(products)
+}

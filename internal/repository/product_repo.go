@@ -40,3 +40,26 @@ func (r *ProductRepo) FindByID(id int) (*model.Product, error) {
 
 	return product, err
 }
+
+func (r *ProductRepo) FindByStoreID(storeID int) ([]model.Product, error) {
+	query := `
+		SELECT id, store_id, name, price, availability
+		FROM products
+		WHERE store_id = $1
+	`
+	rows, err := r.DB.Query(query, storeID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var products []model.Product
+	for rows.Next() {
+		var p model.Product
+		if err := rows.Scan(&p.ID, &p.StoreID, &p.Name, &p.Price, &p.Availability); err != nil {
+			return nil, err
+		}
+		products = append(products, p)
+	}
+	return products, nil
+}

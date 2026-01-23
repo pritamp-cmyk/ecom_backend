@@ -50,3 +50,25 @@ func (r *SubscriptionRepo) GetByUserID(userID int) ([]model.Subscription, error)
 	}
 	return subs, nil
 }
+
+func (r *SubscriptionRepo) GetActiveByUserID(userID int) ([]model.Subscription, error) {
+	query := `
+		SELECT id, user_id, product_id, start_date, end_date, status
+		FROM subscriptions
+		WHERE user_id = $1 AND status = 'active'
+	`
+
+	rows, err := r.DB.Query(query, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	subs := []model.Subscription{}
+	for rows.Next() {
+		var s model.Subscription
+		rows.Scan(&s.ID, &s.UserID, &s.ProductID, &s.StartDate, &s.EndDate, &s.Status)
+		subs = append(subs, s)
+	}
+	return subs, nil
+}

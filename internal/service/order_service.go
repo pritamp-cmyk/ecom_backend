@@ -52,3 +52,18 @@ func (s *OrderService) GetOrder(id int) (*model.Order, error) {
 	order.Items = items
 	return order, nil
 }
+
+func (s *OrderService) GetOrdersByUser(userID int) ([]model.Order, error) {
+	orders, err := s.repo.FindByUserID(userID)
+	if err != nil {
+		return nil, err
+	}
+
+	for i := range orders {
+		items, err := s.repo.GetItems(orders[i].ID)
+		if err == nil {
+			orders[i].Items = items
+		}
+	}
+	return orders, nil
+}

@@ -37,3 +37,7 @@ func (s *SubscriptionService) Create(sub *model.Subscription) error {
 func (s *SubscriptionService) GetUserSubscriptions(userID int) ([]model.Subscription, error) {
 	return s.repo.GetByUserID(userID)
 }
+
+func (s *SubscriptionService) GetActiveUserSubscriptions(userID int) ([]model.Subscription, error) {
+	return s.repo.GetActiveByUserID(userID)
+}

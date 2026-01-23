@@ -49,3 +49,17 @@ func (h *OrderHandler) GetOrder(w http.ResponseWriter, r *http.Request) {
 
 	json.NewEncoder(w).Encode(order)
 }
+
+// GET /users/{id}/orders
+func (h *OrderHandler) GetUserOrders(w http.ResponseWriter, r *http.Request) {
+	idStr := mux.Vars(r)["id"]
+	id, _ := strconv.Atoi(idStr)
+
+	orders, err := h.service.GetOrdersByUser(id)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	json.NewEncoder(w).Encode(orders)
+}
